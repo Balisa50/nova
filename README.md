@@ -9,7 +9,7 @@
 - **Create** *(from nothing)* - define columns, distributions and **domain rules**, and NOVA generates brand-new, realistic data **with no source dataset**. Ships with presets for seven financial domains (banking, payments/fraud, insurance, remittances, macro, wealth, corporate) - or define your own. It is meant for regions where little data exists: someone with domain knowledge can describe the data they need and generate it.
 - **Copy** *(from real data)* - upload a CSV and a **Conditional Tabular GAN, built from scratch in PyTorch**, learns its joint distribution and generates new rows that are statistically similar to the original, scored on four independent validation metrics, including a privacy check.
 
-> This is a research-portfolio project. Every component - the ground-truth generator, the CTGAN, the preprocessing, the validation suite, and the criteria engine - is implemented from first principles. No `sdv`/`ctgan` library is used for the model.
+> A student project, built to learn how these models work. The ground-truth generator, the CTGAN, the preprocessing, the validation suite and the criteria engine are written in this repository rather than imported; no `sdv`/`ctgan` library is used for the model.
 
 ---
 
@@ -140,7 +140,7 @@ Rather than drawing columns independently, the generator is a **structural causa
 
 ## The CTGAN
 
-Faithful to Xu et al. (2019), *Modeling Tabular Data using Conditional GAN*:
+Follows Xu et al. (2019), *Modeling Tabular Data using Conditional GAN*:
 
 | Component | Implementation |
 |---|---|
@@ -163,9 +163,9 @@ datasets, with identical data, split, hyperparameters and seed, and scored by
 | news | **0.785** | 0.763 |
 | insurance | **0.877** | 0.822 |
 
-It edges the reference on all three, and the gain is concentrated in marginal
-distributions rather than pairwise structure. It also loses in three places
-worth knowing about: a narrower nearest-neighbour privacy margin on every
+In this small comparison it scored slightly higher on all three, mostly on the
+shape of individual columns rather than relationships between them. It also
+did worse in three places: a narrower nearest-neighbour privacy margin on every
 dataset, clearly worse train-on-synthetic utility on `adult` (0.59 against
 0.71), and no speed advantage once past a startup-cost pilot.
 

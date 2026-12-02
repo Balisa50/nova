@@ -4,10 +4,10 @@
 [![CI](https://github.com/Balisa50/nova/actions/workflows/ci.yml/badge.svg)](https://github.com/Balisa50/nova/actions/workflows/ci.yml)
 [![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
 
-**A universal synthetic-data engine for finance - with two modes - served through a FastAPI + Next.js web app.**
+**A synthetic-data engine for finance, with two modes, served through a FastAPI and Next.js web app.**
 
-- **Create** *(from nothing)* - define columns, distributions and **domain rules**, and NOVA generates brand-new, realistic data **with no source dataset**. Ships with presets for seven financial domains (banking, payments/fraud, insurance, remittances, macro, wealth, corporate) - or define your own. This is the answer to data scarcity in understudied regions: anyone with domain knowledge can make the data they need.
-- **Copy** *(from real data)* - upload a CSV and a **Conditional Tabular GAN, built from scratch in PyTorch**, learns its joint distribution and generates statistically identical, privacy-safe rows, scored on four independent validation metrics.
+- **Create** *(from nothing)* - define columns, distributions and **domain rules**, and NOVA generates brand-new, realistic data **with no source dataset**. Ships with presets for seven financial domains (banking, payments/fraud, insurance, remittances, macro, wealth, corporate) - or define your own. It is meant for regions where little data exists: someone with domain knowledge can describe the data they need and generate it.
+- **Copy** *(from real data)* - upload a CSV and a **Conditional Tabular GAN, built from scratch in PyTorch**, learns its joint distribution and generates new rows that are statistically similar to the original, scored on four independent validation metrics, including a privacy check.
 
 > This is a research-portfolio project. Every component - the ground-truth generator, the CTGAN, the preprocessing, the validation suite, and the criteria engine - is implemented from first principles. No `sdv`/`ctgan` library is used for the model.
 
@@ -26,7 +26,7 @@
 10. [API](#api)
 11. [Web app](#web-app)
 12. [Deployment](#deployment)
-13. [Design decisions & honesty notes](#design-decisions--honesty-notes)
+13. [Design decisions and limitations](#design-decisions-and-limitations)
 14. [Licence](#licence)
 
 ---
@@ -228,7 +228,7 @@ Next.js 16 (App Router) + TypeScript + Tailwind. A **Create / Copy** mode toggle
 - **Frontend → Vercel.** Set `NEXT_PUBLIC_BACKEND_URL` (and `BACKEND_URL`) to the backend URL.
 - **Backend → Render** via `render.yaml` (`backend/Dockerfile`, CPU-only torch, numpy 2.x / scikit-learn 1.7.2 pinned so the checkpoint loads). The Fly deployment in `backend/fly.toml` is kept for reference; its trial ended and the host no longer answers. `.github/workflows/keepalive.yml` pings `vars.BACKEND_URL` and goes red when the backend is down, which is what it is currently reporting. + `backend/Dockerfile` (CPU-only torch; numpy 2.x / scikit-learn 1.7.2 pinned so the checkpoint loads). `render.yaml` is kept as an alternative. PyTorch + RandomForest validation wants >512 MB for heavy `/generate`; bump the VM or lower `MAX_ROWS`. (Create mode is light and runs comfortably in 512 MB.)
 
-## Design decisions & honesty notes
+## Design decisions and limitations
 
 - **Added `monthly_income_usd`.** The original spec's correlation table referenced an "Income" column that wasn't in the column list; income is the natural anchor for loan size and default, so it's made explicit.
 - **`loan_amount_local = usd × fx` and `interest_rate_daily` derived from APR.** The spec drew these independently, which would let the two currencies / two rate quotes contradict each other. They're made internally consistent.
